@@ -1,100 +1,23 @@
-"use client";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import FormInput from "@/components/FormInput";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-
-import { toast } from "sonner";
 import Link from "next/link";
-import { client } from "@/lib/auth-client";
+import LoginForm from "./login-form";
+import { BookOpen } from "lucide-react";
 
-const SignInSchema = z.object({
-  email: z.string().email("Invalid email address").min(1, "Email is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-type SignInForm = z.infer<typeof SignInSchema>;
-
-const SignInPage = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<SignInForm>({
-    resolver: zodResolver(SignInSchema),
-  });
-  const router = useRouter();
-
-  const onSubmit = async (data: SignInForm) => {
-    setIsLoading(true);
-
-    try {
-      await client.signIn.email({
-        ...data,
-        fetchOptions: {
-          onResponse: () => {
-            setIsLoading(false);
-          },
-          onRequest: () => {
-            setIsLoading(true);
-          },
-          onError: (ctx) => {
-            toast.error(ctx.error.message);
-          },
-          onSuccess: async () => {
-            router.replace("/");
-          },
-        },
-      });
-    } catch (error) {
-      console.error("An error occurred during sign-in:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+export default function LoginPage() {
   return (
-    <div className="flex items-center justify-center h-screen w-full">
-      <div className="max-w-md mx-auto w-full p-6 border rounded-lg shadow-lg">
-        <h1 className="text-2xl font-bold text-center mb-6">Sign In</h1>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <FormInput
-            label="Email"
-            name="email"
-            type="email"
-            register={register}
-            errors={errors}
-          />
-          <FormInput
-            label="Password"
-            name="password"
-            type="password"
-            register={register}
-            errors={errors}
-          />
-
-          <Button
-            type="submit"
-            variant="default"
-            className="w-full mt-4"
-            disabled={isLoading}
-          >
-            {isLoading ? "Signing In..." : "Sign In"}
-          </Button>
-        </form>
-        <div className="flex items-center gap-1 text-[.8rem] mt-2">
-          <p>need to create an account?</p>
-          <Link href="/auth/register" className="text-blue-400">
-            Sign up.
-          </Link>
-        </div>
+    <div className="flex min-h-svh flex-col items-center justify-center p-4 sm:p-6 bg-muted">
+      <div className="w-full max-w-sm md:max-w-3xl">
+        <Link
+          href="/"
+          className="flex items-center space-x-1 justify-center focus-within:outline-none outline-none focus:outline-none mb-1">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-1 rounded-sm">
+            <BookOpen className="h-4 w-4 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent focus:outline-none">
+            Techtales.
+          </h1>
+        </Link>
+        <LoginForm />
       </div>
     </div>
   );
-};
-
-export default SignInPage;
+}

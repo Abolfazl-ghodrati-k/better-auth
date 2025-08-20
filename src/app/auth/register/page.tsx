@@ -9,6 +9,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
 import { client } from "@/lib/auth-client";
+import GithubAuthButton from "@/components/auth/github";
+import GoogleAuthButton from "@/components/auth/google";
+import FacebookAuthButton from "@/components/auth/facebook";
+import { LoaderCircle } from "../../../../assets";
 
 const RegisterSchema = z.object({
   email: z.string().email("Invalid email address").min(1, "Email is required"),
@@ -88,13 +92,27 @@ const RegisterPage = () => {
             type="submit"
             variant="default"
             className="w-full mt-4"
-            disabled={isLoading}
-          >
-            {isLoading ? "Registering..." : "Register"}
+            disabled={isLoading}>
+            {isLoading ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              "Register"
+            )}
           </Button>
+          <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border my-2">
+            <span className="relative z-10 bg-background  px-2 text-muted-foreground">
+              Or continue with
+            </span>
+          </div>
+          {/* Social Logins */}
+          <div className="grid grid-cols-3 gap-4">
+            <GithubAuthButton setIsLoading={setIsLoading} />
+            <GoogleAuthButton setIsLoading={setIsLoading} />{" "}
+            <FacebookAuthButton setIsLoading={setIsLoading} />
+          </div>
         </form>
-        <div className="flex items-center gap-1 text-[.8rem] mt-2">
-          <p>already have an account?</p>
+        <div className="flex items-center gap-1 text-[.8rem] mt-2 justify-center">
+          <p>Already have an account?</p>
           <Link href="/auth/signin" className="text-blue-400">
             Sign in.
           </Link>
